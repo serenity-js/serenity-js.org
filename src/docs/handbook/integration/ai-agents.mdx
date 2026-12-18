@@ -8,7 +8,7 @@ description: Install the agent skills that ship with Serenity/JS, so that AI cod
 # AI coding agents
 
 When you ask an AI coding agent to write a test, it reaches for the patterns it has seen most often.
-In a Serenity/JS project, that can mean page objects and raw driver calls,
+In a Serenity/JS project, that can mean traditional page objects and raw driver calls,
 instead of the Tasks, Interactions and Questions your project already has.
 
 Serenity/JS packages ship **agent skills** that teach your agent how Serenity/JS code is structured,
@@ -17,10 +17,10 @@ so it writes and changes your tests the way the rest of your test suite is writt
 ## What agent skills are
 
 An agent skill is a directory with a `SKILL.md` file of instructions, following the open [Agent Skills specification](https://agentskills.io).
-AI coding agents such as Claude Code, Codex, Cursor, GitHub Copilot and Kiro load a skill when they work on a task it covers.
+AI coding agents such as Claude Code, Codex, Cursor, GitHub Copilot and Kiro load a skill on their own when your request matches what it covers.
 
-Serenity/JS packages ship their skills inside the npm package, in its `skills/` directory.
-That means the skills you have always match the version of Serenity/JS you have installed.
+Each Serenity/JS package keeps its skills in the `skills/` directory of its npm package,
+so the skills you have always match the version of Serenity/JS you have installed.
 
 ## Available skills
 
@@ -37,7 +37,7 @@ The `serenity-js-screenplay` skill teaches your agent the [Screenplay Pattern](/
 - **Actors** named after the roles they play
 - **Changes to existing code**: reusing the Tasks, Questions and Interactions your project already has, following its structure, and refactoring
 
-It's the skill your agent needs for requests such as:
+Your agent loads it for requests such as:
 
 - "Add a task that registers a new customer"
 - "Make the existing SignIn task wait until the dashboard loads"
@@ -45,13 +45,36 @@ It's the skill your agent needs for requests such as:
 - "Wrap our payments API client in an ability"
 - "Refactor these test steps into tasks"
 
+You can also ask for it by name, for example: "use the serenity-js-screenplay skill".
+
 ### What comes next
 
-Other Serenity/JS packages will ship skills of their own, starting with `@serenity-js/assertions` and `@serenity-js/rest`.
+Other Serenity/JS packages, such as `@serenity-js/assertions` and `@serenity-js/rest`, will ship skills of their own.
+If there are skills you want us to add, [let us know](https://github.com/serenity-js/serenity-js/issues/new?template=feature_request.yml).
+
+## Where agents look for skills
+
+Each agent reads skills from its own directory in your project:
+
+| Directory | Agents |
+|---|---|
+| `.agents/skills` | Codex, Cursor, GitHub Copilot, Gemini CLI, Kiro CLI 3.7.1 and later, OpenCode and many others |
+| `.claude/skills` | Claude Code |
+| `.cursor/skills` | Cursor |
+| `.gemini/skills` | Gemini CLI |
+| `.github/skills` | GitHub Copilot |
+| `.kiro/skills` | Kiro CLI and Kiro IDE |
+
+Kiro CLI 3.7.1 and later reads both `.kiro/skills` and `.agents/skills`, and a skill in `.kiro/skills` takes precedence over one of the same name in `.agents/skills`.
+The Kiro IDE reads `.kiro/skills`.
+A custom Kiro agent loads only the skills its `resources` list, with `skill://` URIs,
+for example `"resources": ["skill://.kiro/skills/*/SKILL.md"]`.
+
+For any other agent, check its documentation, or see the [full list of agents the skills CLI supports](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
 
 ## Installing the skills
 
-Your project needs to depend on Serenity/JS already. The skills come with the packages, so you only need to link them
+Your project needs to depend on Serenity/JS already. Installing the skills means linking them from your installed packages
 into the directory your agent reads. You can do that with pnpm, or with the skills CLI and any package manager.
 
 ### With pnpm
@@ -61,8 +84,8 @@ Only the dependency groups the install includes count, so `pnpm install --prod` 
 which is where `@serenity-js/core` usually is.
 During `pnpm install`, pnpm lists the packages that ship skills as awaiting approval, and links nothing until you approve them.
 
-pnpm links skills into the agent skill directories that already exist in your workspace root, such as `.agents/skills`,
-`.claude/skills`, `.kiro/skills` or `.github/skills`. When the agent running pnpm identifies itself through an environment variable,
+pnpm links skills into the [agent skill directories](#where-agents-look-for-skills) that already exist in your workspace root.
+When the agent running pnpm identifies itself through an environment variable,
 as Claude Code, Cursor, GitHub Copilot and Codex do, pnpm creates that agent's directory too.
 So, create the directory your agent reads first, then install and approve:
 
@@ -109,7 +132,7 @@ and the directories of the agents it detects. When you run it from inside a codi
 The CLI records the skills in `skills-lock.json`. In a Git repository, it also keeps the links out of version control
 with a `# skills:start` block in your `.gitignore`. Commit `skills-lock.json` and `.gitignore`.
 
-To link the skills for one agent, pass `-a` with the agent's ID from the [list of supported agents](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
+To link the skills for one agent, pass `-a` with the agent's ID from the [list of agents the skills CLI supports](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
 For example, to add links under `.claude/skills/`:
 
 ```shell title="Terminal"
@@ -137,48 +160,22 @@ Then, add the script:
 
 When the `CI` or `GITHUB_ACTIONS` environment variable is set, `skills sync` doesn't change `skills-lock.json`.
 It installs only the skills the file records, and fails if a skill is missing from it or has a different version.
-So, commit `skills-lock.json` again whenever `skills sync` changes it.
-
-### Where agents look for skills
-
-| Directory | Agents |
-|---|---|
-| `.agents/skills` | Codex, Cursor, GitHub Copilot, Gemini CLI, Kiro CLI 3.7.1 and later, OpenCode and many others |
-| `.claude/skills` | Claude Code |
-| `.cursor/skills` | Cursor |
-| `.gemini/skills` | Gemini CLI |
-| `.github/skills` | GitHub Copilot |
-| `.kiro/skills` | Kiro CLI and Kiro IDE |
-
-Kiro CLI 3.7.1 and later reads both `.kiro/skills` and `.agents/skills`, and a skill in `.kiro/skills` takes precedence over one of the same name in `.agents/skills`.
-The Kiro IDE reads `.kiro/skills`.
-A custom Kiro agent loads only the skills its `resources` list, with `skill://` URIs,
-for example `"resources": ["skill://.kiro/skills/*/SKILL.md"]`.
-
-Check your agent's documentation for the directory it reads, or see the [full list of agents the skills CLI supports](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
-
-Once a skill is installed, your agent loads it on its own when your request matches what the skill covers.
-You can also ask for it by name, for example: "use the serenity-js-screenplay skill".
 
 ## Updating the skills
 
-The skills come with the package, so upgrading `@serenity-js/core` upgrades the `serenity-js-screenplay` skill:
+Upgrading `@serenity-js/core` upgrades the `serenity-js-screenplay` skill it ships.
+To upgrade, follow [Updating Serenity/JS](/releases/updating-serenity-js/).
 
-```sh npm2yarn
-npm install --save-dev @serenity-js/core@latest
-```
-
-In practice, upgrade all your `@serenity-js/*` packages together, as they [share one version](/releases/versioning/).
-
-With pnpm, the links point into `node_modules`, so there's nothing else to do.
+With pnpm, there's nothing else to do, because the links already point to the upgraded package.
 
 With the skills CLI, run `npx skills sync -y` after the upgrade, or let your `prepare` script run it.
-It relinks the skills on every run, and records the new version in `skills-lock.json`, which you then commit.
+It relinks the skills on every run and records the new version in `skills-lock.json`.
+Commit the updated file, because on CI `skills sync` fails when a skill's version doesn't match the one the file records.
 If you copied the skills with `skills sync --copy` instead of linking them, run `npx skills sync --copy -y` instead.
 
 ## Reporting a problem with a skill
 
-If your agent writes code that doesn't follow Serenity/JS conventions while using a skill,
+If your agent writes code that doesn't follow Serenity/JS conventions despite using a skill,
 or doesn't load a skill it should have, open an [Agent skill report](https://github.com/serenity-js/serenity-js/issues/new?template=skill_report.yml). Include:
 
 - the package and its version, which `npm ls @serenity-js/core` prints
@@ -194,4 +191,4 @@ Only paste code you can share publicly. A small, made-up example that shows the 
 Remove anything private from transcripts before you paste them.
 :::
 
-Questions about using Serenity/JS with AI coding agents? Ask on the [Serenity/JS Community chat](https://matrix.to/#/#serenity-js:gitter.im).
+Questions about using Serenity/JS with AI coding agents? Ask in [Serenity/JS GitHub Discussions](https://github.com/orgs/serenity-js/discussions).
