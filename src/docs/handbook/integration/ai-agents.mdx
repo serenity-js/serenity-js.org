@@ -143,15 +143,17 @@ So, commit `skills-lock.json` again whenever `skills sync` changes it.
 
 | Directory | Agents |
 |---|---|
-| `.agents/skills` | Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode and many others |
+| `.agents/skills` | Codex, Cursor, GitHub Copilot, Gemini CLI, Kiro CLI 3.7.1 and later, OpenCode and many others |
 | `.claude/skills` | Claude Code |
 | `.cursor/skills` | Cursor |
 | `.gemini/skills` | Gemini CLI |
 | `.github/skills` | GitHub Copilot |
-| `.kiro/skills` | Kiro |
+| `.kiro/skills` | Kiro CLI and Kiro IDE |
 
-Kiro's default agent reads `.kiro/skills`. A custom Kiro agent only loads the skills listed in the `resources` of its `.kiro/agents/<agent>.json`,
-for example `"resources": ["skill://.kiro/skills/**/SKILL.md"]`.
+Kiro CLI 3.7.1 and later reads both `.kiro/skills` and `.agents/skills`, and a skill in `.kiro/skills` takes precedence over one of the same name in `.agents/skills`.
+The Kiro IDE reads `.kiro/skills`.
+A custom Kiro agent loads only the skills its `resources` list, with `skill://` URIs,
+for example `"resources": ["skill://.kiro/skills/*/SKILL.md"]`.
 
 Check your agent's documentation for the directory it reads, or see the [full list of agents the skills CLI supports](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
 
