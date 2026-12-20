@@ -33,19 +33,34 @@ export function parseSkills(globPathsToSkillFiles: string[]): PackageSkills[] {
 
         const packageJson = JSON.parse(fs.readFileSync(pathToPackageJson, 'utf8'));
 
+        if (typeof packageJson.name !== 'string' || ! /^@serenity-js\/[a-z0-9-]+$/.test(packageJson.name)) {
+            throw new Error(`${ pathToPackageJson } needs a "name" such as "@serenity-js/core"`);
+        }
+
         const scriptsToReject = installScripts.filter(script => packageJson.scripts?.[script]);
 
-        if (scriptsToReject.length > 0) {
+        if (scriptsToReject.length > 0 || fs.existsSync(path.resolve(path.dirname(pathToPackageJson), 'binding.gyp'))) {
             throw new Error(
-                `Package ${ packageJson.name } ships agent skills and has an ${ scriptsToReject.join(', ') } script. ` +
+                `Package ${ packageJson.name } ships agent skills and has an install script (${ scriptsToReject.join(', ') || 'binding.gyp' }). ` +
                 `"pnpm approve" approves a package's builds as well as its skills, so users would approve the script too.`
             );
         }
 
-        const { name, description } = matter(fs.readFileSync(pathToSkillFile, 'utf8')).data;
+        // JavaScript frontmatter would be evaluated by gray-matter, so only YAML is allowed
+        const { name, description } = matter(fs.readFileSync(pathToSkillFile, 'utf8'), {
+            language: 'yaml',
+            engines: {
+                javascript: () => { throw new Error(`${ pathToSkillFile } uses JavaScript frontmatter; use YAML`); },
+                js: () => { throw new Error(`${ pathToSkillFile } uses JavaScript frontmatter; use YAML`); },
+            },
+        }).data;
 
         if (typeof name !== 'string' || typeof description !== 'string' || ! name.trim() || ! description.trim()) {
             throw new Error(`${ pathToSkillFile } needs a "name" and a "description" in its frontmatter`);
+        }
+
+        if (name.trim() !== path.basename(path.dirname(pathToSkillFile))) {
+            throw new Error(`${ pathToSkillFile } has the name "${ name }", which must match its directory name`);
         }
 
         const entry = skillsByPackage.get(packageJson.name) ?? {
