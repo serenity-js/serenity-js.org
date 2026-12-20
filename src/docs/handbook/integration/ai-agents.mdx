@@ -2,7 +2,7 @@
 title: AI coding agents
 sidebar_label: AI coding agents
 sidebar_position: 3
-description: Install the agent skills that ship with Serenity/JS, so that AI coding agents like Claude Code, Codex, Cursor, GitHub Copilot and Kiro write and change your tests the Serenity/JS way.
+description: Install the agent skills that ship with Serenity/JS, so that AI coding agents like Claude Code, Codex, Grok Build (formerly Cursor), GitHub Copilot and Kiro write and change your tests the Serenity/JS way.
 ---
 
 # AI coding agents
@@ -12,7 +12,7 @@ Serenity/JS packages ship **agent skills** that teach AI coding agents Serenity/
 ## What agent skills are
 
 An agent skill is a directory with a `SKILL.md` file of instructions, following the open [Agent Skills specification](https://agentskills.io).
-AI coding agents such as Claude Code, Codex, Cursor, GitHub Copilot and Kiro load a skill when they work on your tests
+AI coding agents such as Claude Code, Codex, Grok Build (formerly Cursor), GitHub Copilot and Kiro load a skill when they work on your tests
 and your request matches what the skill covers.
 
 ## Why Serenity/JS ships agent skills
@@ -96,8 +96,8 @@ with a `# skills:start` block in your `.gitignore`. Commit `skills-lock.json` an
 
 To find out which directory your agent reads skills from, see the documentation of
 [Claude Code](https://code.claude.com/docs/en/skills),
-[Codex](https://developers.openai.com/codex/skills),
-[Cursor](https://cursor.com/docs/skills),
+[Codex](https://learn.chatgpt.com/docs/build-skills),
+[Grok Build](https://docs.grok.com/build/agents-window/skills),
 [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills),
 [Gemini CLI](https://geminicli.com/docs/cli/skills/)
 or [Kiro](https://kiro.dev/docs/skills/).
@@ -117,6 +117,31 @@ The skills CLI links each skill into `.agents/skills/` and the directories of th
 When you run it from inside a coding agent, it targets that agent rather than the ones it detects, unless you pass `-a`.
 
 To find out which directory your agent reads, follow the links to its documentation under [Linking the skills](#linking-the-skills).
+
+Grok Build's Terminal UI reads a project's skills from `.grok/skills/`, not `.agents/skills/`, so create `.grok/skills` before you link the skills with pnpm.
+
+### My agent doesn't load the skill
+
+First, check that your agent lists the skill. If it does, name the skill in your request, as
+[Using the skills](#using-the-skills) describes. Each agent has its own way of listing skills and naming one:
+
+- **Claude Code:** `/skills` lists them, and `/serenity-js-screenplay` calls the skill by name.
+  See [Extend Claude with skills](https://code.claude.com/docs/en/skills)
+- **Codex:** from Codex CLI 0.176.0, Codex sees only the names of skills, not their descriptions, so it may not pick
+  the skill unless you name it with `$serenity-js-screenplay`. To show Codex the descriptions again, set
+  `omit_skill_descriptions = false` under `[features]` in `~/.codex/config.toml`.
+  See [Build skills](https://learn.chatgpt.com/docs/build-skills)
+- **GitHub Copilot CLI:** `/skills list` lists them, `/skills reload` picks up newly linked ones, and
+  "Use the /serenity-js-screenplay skill to …" calls the skill by name.
+  See [Using agent skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills#using-agent-skills)
+- **Gemini CLI:** `/skills list` lists them, and `/skills reload` picks up newly linked ones. Gemini CLI asks you to
+  confirm before it uses a skill. See [Agent Skills](https://geminicli.com/docs/cli/skills/)
+- **Grok Build:** type `/` in the chat and search for the skill to call it by name.
+  See [Agent skills](https://docs.grok.com/build/agents-window/skills)
+- **Kiro:** type `/` to see the skills and call one by name. A custom agent only loads the skills its `resources`
+  field lists, as `skill://` URIs. See [Skills](https://kiro.dev/docs/skills/)
+
+If the agent still doesn't use the skill, [report it](#reporting-a-problem-with-a-skill).
 
 ### pnpm doesn't offer my skills
 
