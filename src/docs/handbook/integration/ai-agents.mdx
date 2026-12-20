@@ -34,7 +34,7 @@ If there are skills you want us to add, [let us know](https://github.com/serenit
 
 The skills come with the Serenity/JS modules your project depends on, so to get a module's skills, install the module as you normally would. If your project doesn't use Serenity/JS yet, start with the [installation guide](/handbook/installation/).
 
-Your agent reads your project's skills from its skills directory, in your project's root directory, or in the workspace root, in a pnpm workspace. You link the skills there from your installed modules, with [pnpm](https://pnpm.io/agent-skills), or with the [skills CLI](https://www.npmjs.com/package/skills) and any package manager:
+Your agent reads your project's skills from its skills directory, at the root of your project, or at the workspace root in a pnpm workspace. You link the skills there from your installed modules, with [pnpm](https://pnpm.io/agent-skills), or with the [skills CLI](https://www.npmjs.com/package/skills) and any package manager:
 
 | Agent | Skills directory |
 |---|---|
@@ -69,8 +69,10 @@ pnpm permissions
 and approve the Serenity/JS modules whose skills you want, by name, for example:
 
 ```shell title="Terminal"
-pnpm approve @serenity-js/core @serenity-js/rest
+pnpm approve @serenity-js/core
 ```
+
+Add any other Serenity/JS modules whose skills you want to the same command.
 
 Naming the modules decides only those modules. Running `pnpm approve` without names opens a prompt instead, which denies every package you don't select, including packages waiting for approval to run their build scripts.
 
@@ -79,8 +81,6 @@ pnpm records your decision in `pnpm-workspace.yaml`:
 ```yaml title="pnpm-workspace.yaml"
 permissions:
   '@serenity-js/core':
-    skills: true
-  '@serenity-js/rest':
     skills: true
 ```
 
