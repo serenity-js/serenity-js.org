@@ -149,21 +149,24 @@ If your agent didn't read them, ask it to, and consider [reporting the problem](
 
 ### My agent doesn't find the skills
 
-pnpm links skills only into the agent skill directories that already exist in your workspace root.
+With pnpm, the most likely cause is that your agent's skills directory doesn't exist yet.
+pnpm links skills only into agent skills directories that already exist in your workspace root.
+When none exists, pnpm installs your dependencies without linking the skills, and doesn't fail.
+[Create the skills directory your agent reads](#linking-the-skills) first.
+
 When the agent running pnpm identifies itself through an environment variable,
 as Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Antigravity do, pnpm creates that agent's directory too.
-Otherwise, [create the skills directory your agent reads](#linking-the-skills) first.
-When no skills directory exists, pnpm installs the dependencies without linking the skills, and doesn't fail.
-The first time you approve, `pnpm approve` asks which directories to link into, and saves your answer as `skills.dirs` in pnpm's global `config.yaml`.
+The first time you approve, `pnpm approve` asks which directories to link into.
+It saves your answer as `skills.dirs` in pnpm's global `config.yaml`.
 
-The skills CLI links each skill into `.agents/skills/` and the directories of the agents it detects.
-When you run it from inside a coding agent, it targets that agent rather than the ones it detects, unless you pass `-a`.
-
-If your agent doesn't read `.agents/skills/`, pass `-a` with its ID, as [Linking the skills](#linking-the-skills) shows.
+With the skills CLI, the most likely cause is that your agent doesn't read `.agents/skills/`.
+Pass `-a` with your agent's ID, as described in [Linking the skills](#linking-the-skills).
+The CLI links each skill into `.agents/skills/` and the directories of the agents it detects.
+When you run it from inside a coding agent, it targets that agent instead of the ones it detects, unless you pass `-a`.
 
 ### My agent doesn't load the skill
 
-If your agent lists the skill, as [Checking that the skills are available](#checking-that-the-skills-are-available) describes, but doesn't use it, name the skill in your request:
+If your agent lists the skill when you [check that the skills are available](#checking-that-the-skills-are-available), but doesn't use it, name the skill in your request:
 
 - **Claude Code:** `/serenity-js-screenplay` calls the skill by name.
   See [Extend Claude with skills](https://code.claude.com/docs/en/skills)
@@ -183,19 +186,28 @@ If the agent still doesn't use the skill, [report it](#reporting-a-problem-with-
 
 ### pnpm doesn't offer my skills
 
-pnpm finds skills only in the dependency groups the install includes, so `pnpm install --prod` skips the skills of packages in `devDependencies`,
-which is where Serenity/JS modules usually are.
+The most likely cause is that you installed with `pnpm install --prod`.
+pnpm finds skills only in the dependency groups the install includes.
+So `pnpm install --prod` skips the skills of packages in `devDependencies`, which is where Serenity/JS modules usually are.
 
-Run `pnpm approve` without a package name to choose interactively. The packages you don't select are denied, and aren't offered again.
-To approve a denied package later, run `pnpm approve` with the package's name, and pnpm asks which permissions to grant.
+pnpm also stops offering a package once you deny it.
+Running `pnpm approve` without a package name lets you choose interactively, and denies every package you don't select.
+To approve a denied package later, run `pnpm approve` with the package's name.
+pnpm then asks which permissions to grant.
 
-For a package that ships several skills, the interactive `pnpm approve` lets you pick which ones to link.
+If a package ships several skills, the interactive `pnpm approve` lets you pick which ones to link.
 `skills: true` links every skill the package ships, including skills added in later versions.
+
 ### A skill is linked under a different name
 
-pnpm links each skill under the name of its directory, such as `serenity-js-screenplay`. If your skills directory already has an entry with that name that pnpm didn't create, such as a copy you added by hand or with the skills CLI, or two packages you approved ship a skill with the same name, pnpm links the skill as `pnpm-<package>-<skill>` instead, replacing the `/` in a scoped package's name with `+`. For example, `pnpm-@serenity-js+core-serenity-js-screenplay`.
+The most likely cause is an entry in your skills directory that pnpm didn't create, with the same name as the skill, such as a copy you added by hand or with the skills CLI.
+Two packages you approved may also ship a skill with the same name.
 
-### How do I preview what the skills CLI would change?
+pnpm normally links each skill under the name of its directory, such as `serenity-js-screenplay`.
+When that name is taken, pnpm links the skill as `pnpm-<package>-<skill>` instead.
+It replaces the `/` in a scoped package's name with `+`, for example `pnpm-@serenity-js+core-serenity-js-screenplay`.
+
+### I want to see what the skills CLI would change first
 
 Add `--dry-run` to see what the CLI would do, without changing anything:
 
