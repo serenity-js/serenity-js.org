@@ -7,7 +7,7 @@ description: Install the agent skills that ship with Serenity/JS, so that AI cod
 
 # AI coding agents
 
-Serenity/JS packages ship **agent skills** that teach AI coding agents Serenity/JS best practices, so they write new tests, change existing ones and refactor them to follow the Screenplay Pattern.
+Serenity/JS modules ship **agent skills** that teach AI coding agents Serenity/JS best practices, so they write new tests, change existing ones and refactor them to follow the Screenplay Pattern.
 
 ## What agent skills are
 
@@ -17,14 +17,11 @@ and your request matches what the skill covers.
 
 ## Why Serenity/JS ships agent skills
 
-When you ask an AI coding agent to write a test, it reaches for the patterns it has seen most often.
-In test automation, that can mean traditional page objects, raw driver calls and duplicated selectors.
+Without the skills, an AI coding agent follows the patterns it has seen most often. In test automation, that can mean traditional page objects, raw driver calls and duplicated selectors.
 
-The skills teach your agent the [Screenplay Pattern](/handbook/design/screenplay-pattern/) as Serenity/JS implements it,
-and to reuse what your project already has: its Tasks, Interactions and Questions.
-When your project does something differently, the agent follows your project's design and suggests a better one; when you ask it to refactor, it applies it.
+With the skills, your agent follows Serenity/JS best practices instead. The skills teach your agent the Serenity/JS implementation of the [Screenplay Pattern](/handbook/design/screenplay-pattern/), and to reuse what your project already has: its Tasks, Interactions and Questions. They also teach it how to refactor your existing test code to follow these practices.
 
-The skills ship inside the Serenity/JS npm packages, in each package's `skills/` directory,
+The skills ship inside the Serenity/JS modules, in each module's `skills/` directory,
 so the skills you have always match the version of Serenity/JS you have installed.
 
 ## Available skills
@@ -42,21 +39,41 @@ To install every module that ships skills, as dev dependencies, run:
 
 ## Linking the skills
 
-Your agent reads skills from its skills directory, so you link them there from your installed packages. You can do that with [pnpm](https://pnpm.io/agent-skills), or with the [skills CLI](https://github.com/vercel-labs/skills) and any package manager.
+Your agent reads skills from its skills directory, so you link them there from your installed Serenity/JS modules. You can do that with [pnpm](https://pnpm.io/agent-skills), or with the [skills CLI](https://www.npmjs.com/package/skills) and any package manager.
 
-<Tabs groupId="skills-installer">
-<TabItem value="pnpm" label="pnpm" default>
+### Creating your agent's skills directory
 
-pnpm 12.11 and later find agent skills in your project's direct dependencies.
-During `pnpm install`, pnpm lists the packages that ship skills as awaiting approval, and links nothing until you approve them.
+Your agent reads your project's skills from a directory in your project's root directory, or in the workspace root, in a pnpm workspace:
 
-First, create the skills directory your agent reads, if it doesn't exist yet. For example, Claude Code reads `.claude/skills`:
+| Agent | Skills directory |
+|---|---|
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` |
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `.agents/skills/` |
+| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills) | `.github/skills/`, `.claude/skills/` or `.agents/skills/` |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `.gemini/skills/` or `.agents/skills/` |
+| [Grok Build](https://docs.grok.com/build/agents-window/skills), Agents Window | `.agents/skills/` or `.cursor/skills/` |
+| [Grok Build](https://docs.grok.com/build/agents-window/skills), Terminal UI | `.grok/skills/` |
+| [Kiro](https://kiro.dev/docs/skills/) | `.kiro/skills/`, and `.agents/skills/` from Kiro CLI 3.7.1 |
+
+pnpm only links into skills directories that already exist, so create yours first, for example:
 
 ```shell title="Terminal"
 mkdir -p .claude/skills
 ```
 
-Then, approve the packages that ship skills:
+The skills CLI creates `.agents/skills/` and the directories of the agents it links the skills for.
+
+### Linking with pnpm or the skills CLI
+
+<Tabs groupId="skills-installer">
+<TabItem value="pnpm" label="pnpm" default>
+
+pnpm 12.11 and later find agent skills in your project's direct dependencies.
+During `pnpm install`, pnpm lists the Serenity/JS modules that ship skills as awaiting approval, and links nothing until you approve them.
+
+Create your agent's skills directory first, as [Creating your agent's skills directory](#creating-your-agents-skills-directory) describes.
+
+Then, approve the Serenity/JS modules that ship skills:
 
 <InstallSkillsCommand />
 
@@ -64,7 +81,7 @@ Then, approve the packages that ship skills:
 pnpm links them into the agent skill directories in your workspace root.
 The links point into `node_modules`, and pnpm lists them in a `# pnpm` block of a `.gitignore` file in each skills directory.
 
-Commit `pnpm-workspace.yaml`, so your team doesn't need to approve the packages again.
+Commit `pnpm-workspace.yaml`, so your team doesn't need to approve the modules again.
 
 </TabItem>
 <TabItem value="skills-cli" label="skills CLI">
@@ -94,78 +111,18 @@ with a `# skills:start` block in your `.gitignore`. Commit `skills-lock.json` an
 </TabItem>
 </Tabs>
 
-To find out which directory your agent reads skills from, see the documentation of
-[Claude Code](https://code.claude.com/docs/en/skills),
-[Codex](https://learn.chatgpt.com/docs/build-skills),
-[Grok Build](https://docs.grok.com/build/agents-window/skills),
-[GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills),
-[Gemini CLI](https://geminicli.com/docs/cli/skills/)
-or [Kiro](https://kiro.dev/docs/skills/).
+## Checking that the skills are available
 
-## Troubleshooting
+Start a new session of your agent in your project, and list the skills it has. The skills under [Available skills](#available-skills) should be among them:
 
-### My agent doesn't find the skills
+- **Claude Code:** `/skills`
+- **Codex:** `/skills`
+- **GitHub Copilot CLI:** `/skills list`, or `/skills reload` in a session that started before you linked them
+- **Gemini CLI:** `/skills list`, or `/skills reload` in a session that started before you linked them
+- **Grok Build:** type `/` in the chat and search for the skill
+- **Kiro:** type `/` in the chat
 
-pnpm links skills only into the agent skill directories that already exist in your workspace root.
-When the agent running pnpm identifies itself through an environment variable,
-as Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Antigravity do, pnpm creates that agent's directory too.
-So, create the directory your agent reads first.
-When no skills directory exists, pnpm installs the dependencies without linking the skills, and doesn't fail.
-The first time you approve, `pnpm approve` asks which directories to link into, and saves your answer as `skills.dirs` in pnpm's global `config.yaml`.
-
-The skills CLI links each skill into `.agents/skills/` and the directories of the agents it detects.
-When you run it from inside a coding agent, it targets that agent rather than the ones it detects, unless you pass `-a`.
-
-To find out which directory your agent reads, follow the links to its documentation under [Linking the skills](#linking-the-skills).
-
-Grok Build's Terminal UI reads a project's skills from `.grok/skills/`, not `.agents/skills/`, so create `.grok/skills` before you link the skills with pnpm.
-
-### My agent doesn't load the skill
-
-First, check that your agent lists the skill. If it does, name the skill in your request, as
-[Using the skills](#using-the-skills) describes. Each agent has its own way of listing skills and naming one:
-
-- **Claude Code:** `/skills` lists them, and `/serenity-js-screenplay` calls the skill by name.
-  See [Extend Claude with skills](https://code.claude.com/docs/en/skills)
-- **Codex:** from Codex CLI 0.176.0, Codex sees only the names of skills, not their descriptions, so it may not pick
-  the skill unless you name it with `$serenity-js-screenplay`. To show Codex the descriptions again, set
-  `omit_skill_descriptions = false` under `[features]` in `~/.codex/config.toml`.
-  See [Build skills](https://learn.chatgpt.com/docs/build-skills)
-- **GitHub Copilot CLI:** `/skills list` lists them, `/skills reload` picks up newly linked ones, and
-  "Use the /serenity-js-screenplay skill to …" calls the skill by name.
-  See [Using agent skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills#using-agent-skills)
-- **Gemini CLI:** `/skills list` lists them, and `/skills reload` picks up newly linked ones. Gemini CLI asks you to
-  confirm before it uses a skill. See [Agent Skills](https://geminicli.com/docs/cli/skills/)
-- **Grok Build:** type `/` in the chat and search for the skill to call it by name.
-  See [Agent skills](https://docs.grok.com/build/agents-window/skills)
-- **Kiro:** type `/` to see the skills and call one by name. A custom agent only loads the skills its `resources`
-  field lists, as `skill://` URIs. See [Skills](https://kiro.dev/docs/skills/)
-
-If the agent still doesn't use the skill, [report it](#reporting-a-problem-with-a-skill).
-
-### pnpm doesn't offer my skills
-
-pnpm finds skills only in the dependency groups the install includes, so `pnpm install --prod` skips the skills of packages in `devDependencies`,
-which is where Serenity/JS packages usually are.
-
-Run `pnpm approve` without a package name to choose interactively. The packages you don't select are denied, and aren't offered again.
-To approve a denied package later, run `pnpm approve` with the package's name, and pnpm asks which permissions to grant.
-
-For a package that ships several skills, the interactive `pnpm approve` lets you pick which ones to link.
-`skills: true` links every skill the package ships, including skills added in later versions.
-
-### A skill is linked under a different name
-
-pnpm links each skill under the name of its directory. If that name is already taken, it links the skill as `pnpm-<package>-<skill>`, replacing the `/` in a scoped package's name with `+`.
-For example, `pnpm-@serenity-js+core-serenity-js-screenplay`.
-
-### How do I preview what the skills CLI would change?
-
-Add `--dry-run` to see what the CLI would do, without changing anything:
-
-```shell title="Terminal"
-npx skills sync --dry-run
-```
+If a skill is missing, see [My agent doesn't find the skills](#my-agent-doesnt-find-the-skills).
 
 ## Using the skills
 
@@ -181,9 +138,67 @@ Look for the skill's `SKILL.md`, and the files under its `references/` directory
 
 If your agent didn't read them, ask it to, and consider [reporting the problem](#reporting-a-problem-with-a-skill).
 
+## Troubleshooting
+
+### My agent doesn't find the skills
+
+pnpm links skills only into the agent skill directories that already exist in your workspace root.
+When the agent running pnpm identifies itself through an environment variable,
+as Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Antigravity do, pnpm creates that agent's directory too.
+Otherwise, [create the skills directory your agent reads](#creating-your-agents-skills-directory) first.
+When no skills directory exists, pnpm installs the dependencies without linking the skills, and doesn't fail.
+The first time you approve, `pnpm approve` asks which directories to link into, and saves your answer as `skills.dirs` in pnpm's global `config.yaml`.
+
+The skills CLI links each skill into `.agents/skills/` and the directories of the agents it detects.
+When you run it from inside a coding agent, it targets that agent rather than the ones it detects, unless you pass `-a`.
+
+If your agent doesn't read `.agents/skills/`, pass `-a` with its ID, as [Linking with pnpm or the skills CLI](#linking-with-pnpm-or-the-skills-cli) shows.
+
+### My agent doesn't load the skill
+
+If your agent lists the skill, as [Checking that the skills are available](#checking-that-the-skills-are-available) describes, but doesn't use it, name the skill in your request:
+
+- **Claude Code:** `/serenity-js-screenplay` calls the skill by name.
+  See [Extend Claude with skills](https://code.claude.com/docs/en/skills)
+- **Codex:** from Codex CLI 0.176.0, Codex sees only the names of skills, not their descriptions, so it may not pick
+  the skill unless you name it with `$serenity-js-screenplay`. To show Codex the descriptions again, set
+  `omit_skill_descriptions = false` under `[features]` in `~/.codex/config.toml`.
+  See [Build skills](https://learn.chatgpt.com/docs/build-skills)
+- **GitHub Copilot CLI:** "Use the /serenity-js-screenplay skill to …" calls the skill by name.
+  See [Using agent skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills#using-agent-skills)
+- **Gemini CLI:** asks you to confirm before it uses a skill. See [Agent Skills](https://geminicli.com/docs/cli/skills/)
+- **Grok Build:** type `/` in the chat and search for the skill to call it by name.
+  See [Agent skills](https://docs.grok.com/build/agents-window/skills)
+- **Kiro:** type `/` to call a skill by name. A custom agent only loads the skills its `resources`
+  field lists, as `skill://` URIs. See [Skills](https://kiro.dev/docs/skills/)
+
+If the agent still doesn't use the skill, [report it](#reporting-a-problem-with-a-skill).
+
+### pnpm doesn't offer my skills
+
+pnpm finds skills only in the dependency groups the install includes, so `pnpm install --prod` skips the skills of packages in `devDependencies`,
+which is where Serenity/JS modules usually are.
+
+Run `pnpm approve` without a package name to choose interactively. The packages you don't select are denied, and aren't offered again.
+To approve a denied package later, run `pnpm approve` with the package's name, and pnpm asks which permissions to grant.
+
+For a package that ships several skills, the interactive `pnpm approve` lets you pick which ones to link.
+`skills: true` links every skill the package ships, including skills added in later versions.
+### A skill is linked under a different name
+
+pnpm links each skill under the name of its directory, such as `serenity-js-screenplay`. If your skills directory already has an entry with that name that pnpm didn't create, such as a copy you added by hand or with the skills CLI, or two packages you approved ship a skill with the same name, pnpm links the skill as `pnpm-<package>-<skill>` instead, replacing the `/` in a scoped package's name with `+`. For example, `pnpm-@serenity-js+core-serenity-js-screenplay`.
+
+### How do I preview what the skills CLI would change?
+
+Add `--dry-run` to see what the CLI would do, without changing anything:
+
+```shell title="Terminal"
+npx skills sync --dry-run
+```
+
 ## Updating the skills
 
-Upgrading the package that ships a skill upgrades the skill too.
+Upgrading the Serenity/JS module that ships a skill upgrades the skill too.
 To upgrade, follow [Updating Serenity/JS](/releases/updating-serenity-js/).
 
 With pnpm, there's nothing else to do, because the links already point to the upgraded package.
@@ -198,7 +213,7 @@ If you copied the skills with `skills sync --copy` instead of linking them, run 
 If your agent writes code that doesn't follow Serenity/JS conventions despite using a skill,
 or doesn't load a skill it should have, open an [Agent skill report](https://github.com/serenity-js/serenity-js/issues/new?template=skill_report.yml). Include:
 
-- the package and its version, which a command such as `npm ls @serenity-js/core` prints
+- the module and its version, which a command such as `npm ls @serenity-js/core` prints
 - the name of the skill
 - the agent, the model and their versions
 - the prompt you used
