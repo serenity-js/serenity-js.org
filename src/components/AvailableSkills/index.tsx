@@ -3,6 +3,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Link from '@docusaurus/Link';
 
 import { PackageSkills } from '../../config/SkillsParser';
+import SkillsNotAvailable from '../SkillsNotAvailable';
 
 const AvailableSkills: React.FC = () => {
 
@@ -11,7 +12,7 @@ const AvailableSkills: React.FC = () => {
     const packages = siteConfig.customFields.skills as Array<PackageSkills>;
 
     if (packages.length === 0) {
-        return <p>Agent skills ship with Serenity/JS 3.50.0 and later.</p>;
+        return <SkillsNotAvailable />;
     }
 
     return (

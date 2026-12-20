@@ -36,43 +36,38 @@ so the skills you have always match the version of Serenity/JS you have installe
 Other Serenity/JS packages, starting with `@serenity-js/assertions` and `@serenity-js/rest`, will ship skills of their own.
 If there are skills you want us to add, [let us know](https://github.com/serenity-js/serenity-js/issues/new?template=feature_request.yml).
 
-## Installing the skills
+## Installing the Serenity/JS modules
 
-Your project needs to depend on Serenity/JS already. Installing the skills means linking them from your installed packages
-into the directory your agent reads. You can do that with pnpm, or with the skills CLI and any package manager.
+The skills ship inside the Serenity/JS modules, so you install the modules whose skills you want, from the [full list of Serenity/JS modules](/api/).
+To install every module that ships skills, as dev dependencies, run:
+
+<InstallSkillModulesCommand />
+
+## Linking the skills
+
+Your agent reads skills from its skills directory, so you link them there from your installed packages. You can do that with pnpm, or with the skills CLI and any package manager.
 
 <Tabs groupId="skills-installer">
 <TabItem value="pnpm" label="pnpm" default>
 
 pnpm 12.11 and later [find agent skills](https://pnpm.io/agent-skills) in your project's direct dependencies.
-Only the dependency groups the install includes count, so `pnpm install --prod` skips the skills of packages in `devDependencies`,
-which is where Serenity/JS packages usually are.
 During `pnpm install`, pnpm lists the packages that ship skills as awaiting approval, and links nothing until you approve them.
 
-pnpm links skills into the agent skill directories that already exist in your workspace root.
-When the agent running pnpm identifies itself through an environment variable,
-as Claude Code, Cursor, GitHub Copilot and Codex do, pnpm creates that agent's directory too.
-So, create the directory your agent reads first, for example:
+First, create the skills directory your agent reads, if it doesn't exist yet. For example, Claude Code reads `.claude/skills`:
 
 ```shell title="Terminal"
 mkdir -p .claude/skills
 ```
 
-Then, install your dependencies and approve the packages that ship skills:
+Then, approve the packages that ship skills:
 
 <InstallSkillsCommand />
 
 `pnpm approve` links the approved skills straight away, so you don't need to run `pnpm install` again.
-
-Run `pnpm approve` without a package name to choose interactively. The packages you don't select are denied, and aren't offered again.
-For a package that ships several skills, you can pick which ones to link.
-The first time you approve, `pnpm approve` asks which directories to link into, and saves your answer as `skills.dirs` in pnpm's global `config.yaml`.
-
-`skills: true` links every skill the package ships, including skills added in later versions.
-Commit `pnpm-workspace.yaml`, so your team doesn't need to approve the packages again.
-
-pnpm links each skill under the name of its directory. If that name is already taken, it prefixes the name with `pnpm-` and the package name.
+pnpm links them into the agent skill directories in your workspace root.
 The links point into `node_modules`, and pnpm lists them in a `# pnpm` block of a `.gitignore` file in each skills directory.
+
+Commit `pnpm-workspace.yaml`, so your team doesn't need to approve the packages again.
 
 </TabItem>
 <TabItem value="skills-cli" label="skills CLI">
@@ -84,13 +79,10 @@ After installing your dependencies, run:
 npx skills sync -y
 ```
 
+`-y` skips the confirmation prompts.
 The CLI scans the `dependencies`, `devDependencies`, `optionalDependencies` and `peerDependencies` in your `package.json`,
 finds the skills in the installed packages, such as `skills/<name>/SKILL.md`, and links each skill into `.agents/skills/`
-and the directories of the agents it detects. When you run it from inside a coding agent, it targets that agent rather than the ones it detects, unless you pass `-a`.
-`-y` skips the confirmation prompts.
-
-The CLI records the skills in `skills-lock.json`. In a Git repository, it also keeps the links out of version control
-with a `# skills:start` block in your `.gitignore`. Commit `skills-lock.json` and `.gitignore`.
+and the directories of the agents it detects.
 
 To link the skills for one agent, pass `-a` with the agent's ID from the [list of agents the skills CLI supports](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
 For example, to add links under `.claude/skills/`:
@@ -99,9 +91,59 @@ For example, to add links under `.claude/skills/`:
 npx skills sync -a claude-code -y
 ```
 
-Add `--dry-run` to see what the CLI would do, without changing anything.
+The CLI records the skills in `skills-lock.json`. In a Git repository, it also keeps the links out of version control
+with a `# skills:start` block in your `.gitignore`. Commit `skills-lock.json` and `.gitignore`.
 
-To link the skills after every install, run the CLI from a `prepare` script, which npm runs after `npm install`.
+</TabItem>
+</Tabs>
+
+To find out which directory your agent reads skills from, see the documentation of
+[Claude Code](https://code.claude.com/docs/en/skills),
+[Codex](https://developers.openai.com/codex/skills),
+[Cursor](https://cursor.com/docs/skills),
+[GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills),
+[Gemini CLI](https://geminicli.com/docs/cli/skills/)
+or [Kiro](https://kiro.dev/docs/skills/).
+
+## Troubleshooting
+
+### My agent doesn't find the skills
+
+pnpm links skills only into the agent skill directories that already exist in your workspace root.
+When the agent running pnpm identifies itself through an environment variable,
+as Claude Code, Cursor, GitHub Copilot and Codex do, pnpm creates that agent's directory too.
+So, create the directory your agent reads first.
+The first time you approve, `pnpm approve` asks which directories to link into, and saves your answer as `skills.dirs` in pnpm's global `config.yaml`.
+
+The skills CLI links each skill into `.agents/skills/` and the directories of the agents it detects.
+When you run it from inside a coding agent, it targets that agent rather than the ones it detects, unless you pass `-a`.
+
+To find out which directory your agent reads, follow the links to its documentation under [Linking the skills](#linking-the-skills).
+
+### pnpm doesn't offer my skills
+
+pnpm finds skills only in the dependency groups the install includes, so `pnpm install --prod` skips the skills of packages in `devDependencies`,
+which is where Serenity/JS packages usually are.
+
+Run `pnpm approve` without a package name to choose interactively. The packages you don't select are denied, and aren't offered again.
+To approve a denied package later, run `pnpm approve` with the package's name.
+
+For a package that ships several skills, the interactive `pnpm approve` lets you pick which ones to link.
+`skills: true` links every skill the package ships, including skills added in later versions.
+
+### A skill is linked under a different name
+
+pnpm links each skill under the name of its directory. If that name is already taken, it prefixes the name with `pnpm-` and the package name.
+
+### The skills CLI fails on CI
+
+When the `CI` or `GITHUB_ACTIONS` environment variable is set, `skills sync` doesn't change `skills-lock.json`.
+It installs only the skills the file records, and fails if a skill is missing from it or has a different version.
+Commit the updated `skills-lock.json` after you link or [update the skills](#updating-the-skills).
+
+### How do I link the skills after every install?
+
+Run the skills CLI from a `prepare` script, which npm runs after `npm install`.
 The script calls the `skills` command your project installs, so first add the `skills` package to your dev dependencies:
 
 ```shell title="Terminal"
@@ -118,19 +160,13 @@ Then, add the script:
 }
 ```
 
-When the `CI` or `GITHUB_ACTIONS` environment variable is set, `skills sync` doesn't change `skills-lock.json`.
-It installs only the skills the file records, and fails if a skill is missing from it or has a different version.
+### How do I preview what the skills CLI would change?
 
-</TabItem>
-</Tabs>
+Add `--dry-run` to see what the CLI would do, without changing anything:
 
-To find out which directory your agent reads skills from, see the documentation of
-[Claude Code](https://code.claude.com/docs/en/skills),
-[Codex](https://developers.openai.com/codex/skills),
-[Cursor](https://cursor.com/docs/skills),
-[GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills),
-[Gemini CLI](https://geminicli.com/docs/cli/skills/)
-or [Kiro](https://kiro.dev/docs/skills/).
+```shell title="Terminal"
+npx skills sync --dry-run
+```
 
 ## Using the skills
 

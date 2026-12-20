@@ -3,6 +3,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import CodeBlock from '@theme/CodeBlock';
 
 import { PackageSkills } from '../../config/SkillsParser';
+import SkillsNotAvailable from '../SkillsNotAvailable';
 
 const InstallSkillsCommand: React.FC = () => {
 
@@ -11,12 +12,12 @@ const InstallSkillsCommand: React.FC = () => {
     const packages = siteConfig.customFields.skills as Array<PackageSkills>;
 
     if (packages.length === 0) {
-        return <p>Agent skills ship with Serenity/JS 3.50.0 and later.</p>;
+        return <SkillsNotAvailable />;
     }
 
     const names = packages.map(({ name }) => name);
 
-    const terminal = [ 'pnpm install', `pnpm approve ${ names.join(' ') }` ].join('\n');
+    const terminal = `pnpm approve ${ names.join(' ') }`;
 
     const permissions = [
         'permissions:',
