@@ -8,6 +8,7 @@ import remarkLinkRewrite from './src/plugins/remark/link-rewrite';
 import core from '@serenity-js/core/package.json';
 import redirects from './redirects.config';
 import packageJsonParser from './src/config/PackageJsonParser';
+import { parseSkills } from './src/config/SkillsParser';
 
 const remarkOptions = {
     remarkPlugins: [
@@ -52,6 +53,8 @@ const integrationsOfInterest = [
 
 const categories = packageJsonParser.parse(['./node_modules/@serenity-js/*/package.json']);
 
+const skills = parseSkills(['./node_modules/@serenity-js/*/skills/*/SKILL.md']);
+
 const editUrl = `https://github.com/serenity-js/serenity-js.org/tree/main`;
 
 const config: Config = {
@@ -66,6 +69,7 @@ const config: Config = {
         supportedEngines: core.engines,
         currentNodeVersion: process.version,
         categories,
+        skills,
         description:
             `Serenity/JS is an innovative test automation framework designed to help you create
             high-quality, business-focused test scenarios that interact with any interface of your system

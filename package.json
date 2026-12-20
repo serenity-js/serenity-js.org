@@ -52,6 +52,7 @@
     "docusaurus-plugin-typedoc-api": "4.4.0",
     "docusaurus-remark-plugin-tab-blocks": "3.1.0",
     "fast-glob": "3.3.3",
+    "gray-matter": "4.0.3",
     "prism-react-renderer": "2.4.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
