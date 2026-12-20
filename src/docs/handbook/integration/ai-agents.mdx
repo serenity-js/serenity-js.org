@@ -149,10 +149,10 @@ If your agent didn't read them, ask it to, and consider [reporting the problem](
 
 ### My agent doesn't find the skills
 
-With pnpm, the most likely cause is that your agent's skills directory doesn't exist yet.
-pnpm links skills only into agent skills directories that already exist in your workspace root.
-When none exists, pnpm installs your dependencies without linking the skills, and doesn't fail.
-[Create the skills directory your agent reads](#linking-the-skills) first.
+With pnpm, the most likely cause is that your agent's skills directory doesn't exist.
+pnpm links skills into the skills directories it finds at your workspace root.
+If it finds none, it installs your dependencies without linking the skills, and doesn't report an error.
+[Create your agent's skills directory](#linking-the-skills), then run `pnpm install` again to link them.
 
 When the agent running pnpm identifies itself through an environment variable,
 as Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Antigravity do, pnpm creates that agent's directory too.
