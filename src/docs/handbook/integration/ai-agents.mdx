@@ -111,8 +111,9 @@ or [Kiro](https://kiro.dev/docs/skills/).
 
 pnpm links skills only into the agent skill directories that already exist in your workspace root.
 When the agent running pnpm identifies itself through an environment variable,
-as Claude Code, Cursor, GitHub Copilot and Codex do, pnpm creates that agent's directory too.
+as Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Antigravity do, pnpm creates that agent's directory too.
 So, create the directory your agent reads first.
+When no skills directory exists, pnpm installs the dependencies without linking the skills, and doesn't fail.
 The first time you approve, `pnpm approve` asks which directories to link into, and saves your answer as `skills.dirs` in pnpm's global `config.yaml`.
 
 The skills CLI links each skill into `.agents/skills/` and the directories of the agents it detects.
@@ -126,39 +127,15 @@ pnpm finds skills only in the dependency groups the install includes, so `pnpm i
 which is where Serenity/JS packages usually are.
 
 Run `pnpm approve` without a package name to choose interactively. The packages you don't select are denied, and aren't offered again.
-To approve a denied package later, run `pnpm approve` with the package's name.
+To approve a denied package later, run `pnpm approve` with the package's name, and pnpm asks which permissions to grant.
 
 For a package that ships several skills, the interactive `pnpm approve` lets you pick which ones to link.
 `skills: true` links every skill the package ships, including skills added in later versions.
 
 ### A skill is linked under a different name
 
-pnpm links each skill under the name of its directory. If that name is already taken, it prefixes the name with `pnpm-` and the package name.
-
-### The skills CLI fails on CI
-
-When the `CI` or `GITHUB_ACTIONS` environment variable is set, `skills sync` doesn't change `skills-lock.json`.
-It installs only the skills the file records, and fails if a skill is missing from it or has a different version.
-Commit the updated `skills-lock.json` after you link or [update the skills](#updating-the-skills).
-
-### How do I link the skills after every install?
-
-Run the skills CLI from a `prepare` script, which npm runs after `npm install`.
-The script calls the `skills` command your project installs, so first add the `skills` package to your dev dependencies:
-
-```shell title="Terminal"
-npm install --save-dev skills
-```
-
-Then, add the script:
-
-```json title="package.json"
-{
-  "scripts": {
-    "prepare": "skills sync -y"
-  }
-}
-```
+pnpm links each skill under the name of its directory. If that name is already taken, it links the skill as `pnpm-<package>-<skill>`, replacing the `/` in a scoped package's name with `+`.
+For example, `pnpm-@serenity-js+core-serenity-js-screenplay`.
 
 ### How do I preview what the skills CLI would change?
 
@@ -189,9 +166,9 @@ To upgrade, follow [Updating Serenity/JS](/releases/updating-serenity-js/).
 
 With pnpm, there's nothing else to do, because the links already point to the upgraded package.
 
-With the skills CLI, run `npx skills sync -y` after the upgrade, or let your `prepare` script run it.
+With the skills CLI, run `npx skills sync -y` after the upgrade.
 It relinks the skills on every run and records the new version in `skills-lock.json`.
-Commit the updated file, because on CI `skills sync` fails when a skill's version doesn't match the one the file records.
+Commit the updated `skills-lock.json`.
 If you copied the skills with `skills sync --copy` instead of linking them, run `npx skills sync --copy -y` instead.
 
 ## Reporting a problem with a skill
