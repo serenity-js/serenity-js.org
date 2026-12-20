@@ -7,8 +7,6 @@ import DependencyTypeDescription from '@site/src/components/DependencyTypeDescri
 import DynamicCodeBlock from '@site/src/components/DynamicCodeBlock';
 import DynamicPackageJson from '@site/src/components/DynamicPackageJson';
 import Figure from '@site/src/components/Figure'
-import InstallSkillModulesCommand from '@site/src/components/InstallSkillModulesCommand';
-import InstallSkillsCommand from '@site/src/components/InstallSkillsCommand';
 import NpmLink from '@site/src/components/NpmLink'
 import SupportedNodeVersions from '@site/src/components/SupportedNodeVersions'
 import SemanticVersionRangeDescription from '@site/src/components/SemanticVersionRangeDescription'
@@ -32,8 +30,6 @@ export default {
     DynamicCodeBlock,
     DynamicPackageJson,
     Image,
-    InstallSkillModulesCommand,
-    InstallSkillsCommand,
     NpmLink,
     Tabs,
     TabItem,

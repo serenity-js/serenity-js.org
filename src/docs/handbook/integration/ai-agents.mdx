@@ -30,20 +30,11 @@ so the skills you have always match the version of Serenity/JS you have installe
 
 If there are skills you want us to add, [let us know](https://github.com/serenity-js/serenity-js/issues/new?template=feature_request.yml).
 
-## Installing the Serenity/JS modules
-
-The skills ship inside the Serenity/JS modules, so you install the modules whose skills you want, from the [full list of Serenity/JS modules](/api/).
-To install every module that ships skills, as dev dependencies, run:
-
-<InstallSkillModulesCommand />
-
 ## Linking the skills
 
-Your agent reads skills from its skills directory, so you link them there from your installed Serenity/JS modules. You can do that with [pnpm](https://pnpm.io/agent-skills), or with the [skills CLI](https://www.npmjs.com/package/skills) and any package manager.
+The skills come with the Serenity/JS modules your project depends on, so to get a module's skills, install the module as you normally would. If your project doesn't use Serenity/JS yet, start with the [installation guide](/handbook/installation/).
 
-### Creating your agent's skills directory
-
-Your agent reads your project's skills from a directory in your project's root directory, or in the workspace root, in a pnpm workspace:
+Your agent reads your project's skills from its skills directory, in your project's root directory, or in the workspace root, in a pnpm workspace. You link the skills there from your installed modules, with [pnpm](https://pnpm.io/agent-skills), or with the [skills CLI](https://www.npmjs.com/package/skills) and any package manager:
 
 | Agent | Skills directory |
 |---|---|
@@ -63,19 +54,35 @@ mkdir -p .claude/skills
 
 The skills CLI creates `.agents/skills/` and the directories of the agents it links the skills for.
 
-### Linking with pnpm or the skills CLI
-
 <Tabs groupId="skills-installer">
 <TabItem value="pnpm" label="pnpm" default>
 
 pnpm 12.11 and later find agent skills in your project's direct dependencies.
 During `pnpm install`, pnpm lists the Serenity/JS modules that ship skills as awaiting approval, and links nothing until you approve them.
 
-Create your agent's skills directory first, as [Creating your agent's skills directory](#creating-your-agents-skills-directory) describes.
+Create your agent's skills directory first, as described above. Then, list the modules awaiting approval:
 
-Then, approve the Serenity/JS modules that ship skills:
+```shell title="Terminal"
+pnpm permissions
+```
 
-<InstallSkillsCommand />
+and approve the Serenity/JS modules whose skills you want, by name, for example:
+
+```shell title="Terminal"
+pnpm approve @serenity-js/core @serenity-js/rest
+```
+
+Naming the modules decides only those modules. Running `pnpm approve` without names opens a prompt instead, which denies every package you don't select, including packages waiting for approval to run their build scripts.
+
+pnpm records your decision in `pnpm-workspace.yaml`:
+
+```yaml title="pnpm-workspace.yaml"
+permissions:
+  '@serenity-js/core':
+    skills: true
+  '@serenity-js/rest':
+    skills: true
+```
 
 `pnpm approve` links the approved skills straight away, so you don't need to run `pnpm install` again.
 pnpm links them into the agent skill directories in your workspace root.
@@ -145,14 +152,14 @@ If your agent didn't read them, ask it to, and consider [reporting the problem](
 pnpm links skills only into the agent skill directories that already exist in your workspace root.
 When the agent running pnpm identifies itself through an environment variable,
 as Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Antigravity do, pnpm creates that agent's directory too.
-Otherwise, [create the skills directory your agent reads](#creating-your-agents-skills-directory) first.
+Otherwise, [create the skills directory your agent reads](#linking-the-skills) first.
 When no skills directory exists, pnpm installs the dependencies without linking the skills, and doesn't fail.
 The first time you approve, `pnpm approve` asks which directories to link into, and saves your answer as `skills.dirs` in pnpm's global `config.yaml`.
 
 The skills CLI links each skill into `.agents/skills/` and the directories of the agents it detects.
 When you run it from inside a coding agent, it targets that agent rather than the ones it detects, unless you pass `-a`.
 
-If your agent doesn't read `.agents/skills/`, pass `-a` with its ID, as [Linking with pnpm or the skills CLI](#linking-with-pnpm-or-the-skills-cli) shows.
+If your agent doesn't read `.agents/skills/`, pass `-a` with its ID, as [Linking the skills](#linking-the-skills) shows.
 
 ### My agent doesn't load the skill
 
@@ -201,7 +208,7 @@ npx skills sync --dry-run
 Upgrading the Serenity/JS module that ships a skill upgrades the skill too.
 To upgrade, follow [Updating Serenity/JS](/releases/updating-serenity-js/).
 
-With pnpm, there's nothing else to do, because the links already point to the upgraded package.
+With pnpm, there's nothing else to do, because the links already point to the upgraded module.
 
 With the skills CLI, run `npx skills sync -y` after the upgrade.
 It relinks the skills on every run and records the new version in `skills-lock.json`.
