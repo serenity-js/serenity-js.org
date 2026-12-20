@@ -19,6 +19,8 @@ const InstallSkillModulesCommand: React.FC = () => {
 
     const names = packages.map(({ name }) => name).join(' ');
 
+    // Mirrors the tabs that the npm2yarn remark plugin generates (see docusaurus.config.ts),
+    // so that the reader's choice of package manager is shared with the rest of the site.
     return (
         <Tabs groupId="npm2yarn">
             <TabItem value="npm" label="npm">
