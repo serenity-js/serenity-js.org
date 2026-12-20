@@ -7,8 +7,7 @@ description: Install the agent skills that ship with Serenity/JS, so that AI cod
 
 # AI coding agents
 
-Serenity/JS packages ship **agent skills** that teach AI coding agents how Serenity/JS code is structured,
-so they write and change your tests the way the rest of your test suite is written.
+Serenity/JS packages ship **agent skills** that teach AI coding agents Serenity/JS best practices, so they write new tests, change existing ones and refactor them to follow the Screenplay Pattern.
 
 ## What agent skills are
 
@@ -19,10 +18,11 @@ and your request matches what the skill covers.
 ## Why Serenity/JS ships agent skills
 
 When you ask an AI coding agent to write a test, it reaches for the patterns it has seen most often.
-In a Serenity/JS project, that can mean traditional page objects and raw driver calls.
+In test automation, that can mean traditional page objects, raw driver calls and duplicated selectors.
 
 The skills teach your agent the [Screenplay Pattern](/handbook/design/screenplay-pattern/) as Serenity/JS implements it,
 and to reuse what your project already has: its Tasks, Interactions and Questions.
+When your project does something differently, the agent follows your project's design and suggests a better one; when you ask it to refactor, it applies it.
 
 The skills ship inside the Serenity/JS npm packages, in each package's `skills/` directory,
 so the skills you have always match the version of Serenity/JS you have installed.
@@ -31,9 +31,6 @@ so the skills you have always match the version of Serenity/JS you have installe
 
 <AvailableSkills />
 
-### What comes next
-
-Other Serenity/JS packages, starting with `@serenity-js/assertions` and `@serenity-js/rest`, will ship skills of their own.
 If there are skills you want us to add, [let us know](https://github.com/serenity-js/serenity-js/issues/new?template=feature_request.yml).
 
 ## Installing the Serenity/JS modules
@@ -45,12 +42,12 @@ To install every module that ships skills, as dev dependencies, run:
 
 ## Linking the skills
 
-Your agent reads skills from its skills directory, so you link them there from your installed packages. You can do that with pnpm, or with the skills CLI and any package manager.
+Your agent reads skills from its skills directory, so you link them there from your installed packages. You can do that with [pnpm](https://pnpm.io/agent-skills), or with the [skills CLI](https://github.com/vercel-labs/skills) and any package manager.
 
 <Tabs groupId="skills-installer">
 <TabItem value="pnpm" label="pnpm" default>
 
-pnpm 12.11 and later [find agent skills](https://pnpm.io/agent-skills) in your project's direct dependencies.
+pnpm 12.11 and later find agent skills in your project's direct dependencies.
 During `pnpm install`, pnpm lists the packages that ship skills as awaiting approval, and links nothing until you approve them.
 
 First, create the skills directory your agent reads, if it doesn't exist yet. For example, Claude Code reads `.claude/skills`:
@@ -72,7 +69,7 @@ Commit `pnpm-workspace.yaml`, so your team doesn't need to approve the packages 
 </TabItem>
 <TabItem value="skills-cli" label="skills CLI">
 
-With npm, Yarn or any other package manager, use the [skills CLI](https://github.com/vercel-labs/skills), which requires Node.js 22.20 or later.
+With npm, Yarn or any other package manager, use the skills CLI, which requires Node.js 22.20 or later.
 After installing your dependencies, run:
 
 ```shell title="Terminal"
