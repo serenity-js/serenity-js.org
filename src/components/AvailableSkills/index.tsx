@@ -19,7 +19,7 @@ const AvailableSkills: React.FC = () => {
         <table>
             <thead>
                 <tr>
-                    <th scope="col">Package</th>
+                    <th scope="col">Module</th>
                     <th scope="col">Skill</th>
                     <th scope="col">Description</th>
                 </tr>

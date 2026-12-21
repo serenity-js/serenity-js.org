@@ -1,7 +1,7 @@
 import glob from 'fast-glob';
-import matter from 'gray-matter';
 import fs from 'fs';
 import path from 'path';
+import { parse } from 'yaml';
 
 export interface SkillDetails {
     name: string;
@@ -12,6 +12,41 @@ export interface PackageSkills {
     name: string;
     version: string;
     skills: SkillDetails[];
+}
+
+/**
+ * Parses the YAML front matter between the opening `---` line of a SKILL.md file and the next `---` line.
+ */
+function parseFrontMatter(pathToSkillFile: string): { name: string, description: string } {
+    const lines = fs.readFileSync(pathToSkillFile, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/);
+
+    if (lines[0].trimEnd() !== '---') {
+        throw new Error(`${ pathToSkillFile } must start with a "---" line`);
+    }
+
+    const end = lines.findIndex((line, index) => index > 0 && line.trimEnd() === '---');
+
+    if (end < 0) {
+        throw new Error(`${ pathToSkillFile } has no closing "---" line after its frontmatter`);
+    }
+
+    let frontMatter: unknown;
+
+    try {
+        frontMatter = parse(lines.slice(1, end).join('\n'));
+    }
+    catch (error) {
+        throw new Error(`${ pathToSkillFile } has frontmatter that isn't valid YAML`, { cause: error });
+    }
+
+    const { name, description } = (frontMatter ?? {}) as Record<string, unknown>;
+
+    if (! frontMatter || typeof frontMatter !== 'object' || Array.isArray(frontMatter)
+        || typeof name !== 'string' || typeof description !== 'string' || ! name.trim() || ! description.trim()) {
+        throw new Error(`${ pathToSkillFile } needs a YAML mapping with a "name" and a "description" in its frontmatter`);
+    }
+
+    return { name, description };
 }
 
 const installScripts = [ 'install', 'preinstall', 'postinstall' ];
@@ -46,18 +81,7 @@ export function parseSkills(globPathsToSkillFiles: string[]): PackageSkills[] {
             );
         }
 
-        // JavaScript frontmatter would be evaluated by gray-matter, so only YAML is allowed
-        const { name, description } = matter(fs.readFileSync(pathToSkillFile, 'utf8'), {
-            language: 'yaml',
-            engines: {
-                javascript: () => { throw new Error(`${ pathToSkillFile } uses JavaScript frontmatter; use YAML`); },
-                js: () => { throw new Error(`${ pathToSkillFile } uses JavaScript frontmatter; use YAML`); },
-            },
-        }).data;
-
-        if (typeof name !== 'string' || typeof description !== 'string' || ! name.trim() || ! description.trim()) {
-            throw new Error(`${ pathToSkillFile } needs a "name" and a "description" in its frontmatter`);
-        }
+        const { name, description } = parseFrontMatter(pathToSkillFile);
 
         if (name.trim() !== path.basename(path.dirname(pathToSkillFile))) {
             throw new Error(`${ pathToSkillFile } has the name "${ name }", which must match its directory name`);
