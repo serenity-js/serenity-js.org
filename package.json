@@ -61,7 +61,7 @@
     "typedoc": "0.27.6",
     "typedoc-plugin-mdn-links": "4.0.11",
     "typedoc-plugin-replace-text": "4.1.0",
-    "yaml": "2.9.0"
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "3.7.0",
