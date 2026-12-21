@@ -1,3 +1,4 @@
+import AvailableSkills from '@site/src/components/AvailableSkills';
 import AuthorBio from '@site/src/components/AuthorBio';
 import ArticleComingSoon from '@site/src/components/ArticleComingSoon'
 import BrowserWindow from '@site/src/components/BrowserWindow'
@@ -20,6 +21,7 @@ export default {
     // Re-use the default mapping
     ...MDXComponents,
     AuthorBio,
+    AvailableSkills,
     ArticleComingSoon,
     BrowserWindow,
     CurrentNodeVersion,
